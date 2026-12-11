@@ -167,9 +167,112 @@
                     <button onclick="filtrarCategoria('Bebidas')" class="cat-btn px-4 py-2 rounded-full text-sm font-bold bg-cremeEscuro text-castanho hover:bg-dourado/30 transition">Bebidas</button>
                 </div>
 
-                <!-- Lista de Produtos do Cardápio -->
+                <!-- Lista de Produtos do Cardápio (Pré-renderizada e atualizada via JS) -->
                 <div id="lista-cardapio" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Renderizado via JS -->
+                    <div class="bg-white/95 border border-dourado/60 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-cremeEscuro text-castanhoClaro">Marmitas</span>
+                                <div class="w-9 h-9 rounded-xl bg-terracota/10 text-terracota flex items-center justify-center"><i class="fa-solid fa-bowl-rice"></i></div>
+                            </div>
+                            <h3 class="font-serif text-lg font-bold text-castanho mt-2">Marmita Tradicional (P)</h3>
+                            <p class="text-xs text-castanhoClaro mt-1 leading-relaxed">Arroz soltinho, feijão caseiro, carne do dia, guarnição e salada fresca.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-cremeEscuro flex items-center justify-between">
+                            <span class="font-bold text-lg text-terracota">R$ 18,00</span>
+                            <button onclick="adicionarAoCarrinho(1)" class="px-3.5 py-2 rounded-xl bg-castanho hover:bg-terracota text-creme text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-plus"></i> Adicionar</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 border border-dourado/60 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-cremeEscuro text-castanhoClaro">Marmitas</span>
+                                <div class="w-9 h-9 rounded-xl bg-terracota/10 text-terracota flex items-center justify-center"><i class="fa-solid fa-utensils"></i></div>
+                            </div>
+                            <h3 class="font-serif text-lg font-bold text-castanho mt-2">Marmita Executiva (M)</h3>
+                            <p class="text-xs text-castanhoClaro mt-1 leading-relaxed">Porção generosa com 2 opções de carne, arroz, feijão, farofa temperada e salada.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-cremeEscuro flex items-center justify-between">
+                            <span class="font-bold text-lg text-terracota">R$ 22,00</span>
+                            <button onclick="adicionarAoCarrinho(2)" class="px-3.5 py-2 rounded-xl bg-castanho hover:bg-terracota text-creme text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-plus"></i> Adicionar</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 border border-dourado/60 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-cremeEscuro text-castanhoClaro">Marmitas</span>
+                                <div class="w-9 h-9 rounded-xl bg-terracota/10 text-terracota flex items-center justify-center"><i class="fa-solid fa-drumstick-bite"></i></div>
+                            </div>
+                            <h3 class="font-serif text-lg font-bold text-castanho mt-2">Marmita Família / Grande (G)</h3>
+                            <p class="text-xs text-castanhoClaro mt-1 leading-relaxed">Ideal para quem tem muita fome! Acompanha mistura dupla e guarnição especial.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-cremeEscuro flex items-center justify-between">
+                            <span class="font-bold text-lg text-terracota">R$ 26,00</span>
+                            <button onclick="adicionarAoCarrinho(3)" class="px-3.5 py-2 rounded-xl bg-castanho hover:bg-terracota text-creme text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-plus"></i> Adicionar</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 border border-dourado/60 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-cremeEscuro text-castanhoClaro">Salgados</span>
+                                <div class="w-9 h-9 rounded-xl bg-terracota/10 text-terracota flex items-center justify-center"><i class="fa-solid fa-cookie-bite"></i></div>
+                            </div>
+                            <h3 class="font-serif text-lg font-bold text-castanho mt-2">Porção de Salgados Fritos (10 unid.)</h3>
+                            <p class="text-xs text-castanhoClaro mt-1 leading-relaxed">Mix crocante de coxinha de frango, bolinha de queijo, kibe e risoles.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-cremeEscuro flex items-center justify-between">
+                            <span class="font-bold text-lg text-terracota">R$ 16,00</span>
+                            <button onclick="adicionarAoCarrinho(4)" class="px-3.5 py-2 rounded-xl bg-castanho hover:bg-terracota text-creme text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-plus"></i> Adicionar</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 border border-dourado/60 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-cremeEscuro text-castanhoClaro">Salgados</span>
+                                <div class="w-9 h-9 rounded-xl bg-terracota/10 text-terracota flex items-center justify-center"><i class="fa-solid fa-boxes-stacked"></i></div>
+                            </div>
+                            <h3 class="font-serif text-lg font-bold text-castanho mt-2">Porção de Salgados Festa (25 unid.)</h3>
+                            <p class="text-xs text-castanhoClaro mt-1 leading-relaxed">Salgados artesanais fritos na hora, sequinhos e bem recheados.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-cremeEscuro flex items-center justify-between">
+                            <span class="font-bold text-lg text-terracota">R$ 35,00</span>
+                            <button onclick="adicionarAoCarrinho(5)" class="px-3.5 py-2 rounded-xl bg-castanho hover:bg-terracota text-creme text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-plus"></i> Adicionar</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 border border-dourado/60 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-cremeEscuro text-castanhoClaro">Bebidas</span>
+                                <div class="w-9 h-9 rounded-xl bg-terracota/10 text-terracota flex items-center justify-center"><i class="fa-solid fa-can-food"></i></div>
+                            </div>
+                            <h3 class="font-serif text-lg font-bold text-castanho mt-2">Refrigerante Lata 350ml</h3>
+                            <p class="text-xs text-castanhoClaro mt-1 leading-relaxed">Coca-Cola, Guaraná Antarctica ou Fanta gelada.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-cremeEscuro flex items-center justify-between">
+                            <span class="font-bold text-lg text-terracota">R$ 6,00</span>
+                            <button onclick="adicionarAoCarrinho(6)" class="px-3.5 py-2 rounded-xl bg-castanho hover:bg-terracota text-creme text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-plus"></i> Adicionar</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 border border-dourado/60 rounded-2xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-cremeEscuro text-castanhoClaro">Bebidas</span>
+                                <div class="w-9 h-9 rounded-xl bg-terracota/10 text-terracota flex items-center justify-center"><i class="fa-solid fa-glass-water"></i></div>
+                            </div>
+                            <h3 class="font-serif text-lg font-bold text-castanho mt-2">Suco Natural 500ml</h3>
+                            <p class="text-xs text-castanhoClaro mt-1 leading-relaxed">Laranja ou limão espremido na hora.</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-cremeEscuro flex items-center justify-between">
+                            <span class="font-bold text-lg text-terracota">R$ 8,50</span>
+                            <button onclick="adicionarAoCarrinho(7)" class="px-3.5 py-2 rounded-xl bg-castanho hover:bg-terracota text-creme text-xs font-bold transition flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-plus"></i> Adicionar</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -204,7 +307,11 @@
                         <div>
                             <label class="block font-bold text-castanho mb-1">Bairro / Taxa de Entrega *</label>
                             <select id="cliente-bairro" onchange="atualizarResumoCarrinho()" class="w-full px-3 py-2 rounded-xl bg-creme border border-dourado/60 focus:outline-none focus:border-terracota font-medium">
-                                <!-- Preenchido via JS -->
+                                <option value="1">Retirar no Local (Rua Belo Horizonte, 9-86) (Grátis)</option>
+                                <option value="2">Centro / Vila Palmira (+ R$ 4,00)</option>
+                                <option value="3">Vila Santa Rosa / Jardim Campo Grande (+ R$ 5,00)</option>
+                                <option value="4">Jardim Real / Vila Industrial (+ R$ 6,00)</option>
+                                <option value="5">Demais Bairros de Presidente Epitácio (+ R$ 7,00)</option>
                             </select>
                         </div>
 
@@ -1491,239 +1598,4 @@
                 endereco: endereco,
                 pagamento: pagamento,
                 obs: obs,
-                origem: origemAcesso,
-                horario: agora,
-                status: "novo",
-                itens: carrinho.map(i => ({ nome: i.nome, qtd: i.qtd, preco: i.preco, custo: i.custo })),
-                taxa: taxaObj.valor
-            };
-
-            pedidos.unshift(novoPedido);
-
-            // Monta link direto para a loja importar o pedido no painel de Gestão com 1 toque
-            const baseSite = obterUrlBaseOficial();
-            const codigoImportacao = codificarPedidoUrl(novoPedido);
-            const linkGestao = (baseSite && codigoImportacao)
-                ? `\n\n📲 *Lançar na Gestão (1 toque):*\n${baseSite}?importar=${codigoImportacao}`
-                : '';
-
-            const subtotal = carrinho.reduce((acc, item) => acc + (item.preco * item.qtd), 0);
-            const total = subtotal + taxaObj.valor;
-            const listaTexto = carrinho.map(i => `• ${i.qtd}x ${i.nome} (${formatarMoeda(i.preco * i.qtd)})`).join('\n');
-
-            const mensagemWpp = `*NOVO PEDIDO #${novoId} - MARTA BUFFET MARMITAS*\n` +
-                `Origem: ${origemAcesso}\n` +
-                `----------------------------------\n` +
-                `*Cliente:* ${nome}\n` +
-                `*Contato:* ${whatsapp}\n` +
-                `*Entrega:* ${endereco} (${taxaObj.bairro})\n` +
-                `*Pagamento:* ${pagamento}\n` +
-                (obs ? `*Obs:* ${obs}\n` : '') +
-                `----------------------------------\n` +
-                `${listaTexto}\n` +
-                `----------------------------------\n` +
-                `*Taxa Entrega:* ${formatarMoeda(taxaObj.valor)}\n` +
-                `*TOTAL:* ${formatarMoeda(total)}` +
-                linkGestao;
-
-            const urlWpp = `https://api.whatsapp.com/send?phone=${TELEFONE_LOJA}&text=${encodeURIComponent(mensagemWpp)}`;
-            abrirLinkExternoSeguro(urlWpp);
-
-            carrinho = [];
-            atualizarResumoCarrinho();
-            renderizarPedidosGestao();
-            atualizarKPIs();
-            salvarDadosSistema();
-            mostrarToast(`Pedido #${novoId} enviado com sucesso!`);
-        }
-
-        // --- IMPORTAR MENSAGEM COLADA DO WHATSAPP ---
-        function abrirModalColarWhatsapp() {
-            document.getElementById('texto-msg-whatsapp').value = '';
-            document.getElementById('modal-colar-whatsapp').classList.remove('hidden');
-        }
-
-        function fecharModalColarWhatsapp() {
-            document.getElementById('modal-colar-whatsapp').classList.add('hidden');
-        }
-
-        function processarTextoWhatsapp() {
-            const texto = document.getElementById('texto-msg-whatsapp').value.trim();
-            if (!texto) {
-                mostrarToast("Cole a mensagem do pedido primeiro.");
-                return;
-            }
-
-            // Se a mensagem contiver o link ?importar=..., extrai direto dele
-            const matchLink = texto.match(/[?&]importar=([A-Za-z0-9\-_]+)/);
-            if (matchLink && matchLink[1]) {
-                try {
-                    const d = decodificarPedidoUrl(matchLink[1]);
-                    const ped = {
-                        id: d.i || (pedidos.length > 0 ? Math.max(...pedidos.map(p => p.id)) + 1 : 101),
-                        cliente: d.c || "Cliente WhatsApp",
-                        whatsapp: d.w || "",
-                        bairro: d.b || "Centro",
-                        endereco: d.e || "",
-                        pagamento: d.p || "Pix",
-                        obs: d.o || "",
-                        origem: d.r || "WhatsApp",
-                        horario: d.h || new Date().toTimeString().slice(0, 5),
-                        status: "novo",
-                        taxa: Number(d.t) || 0,
-                        itens: Array.isArray(d.it) ? d.it.map(arr => ({
-                            nome: arr[0],
-                            qtd: Number(arr[1]) || 1,
-                            preco: Number(arr[2]) || 0,
-                            custo: Number(arr[3]) || 0
-                        })) : []
-                    };
-                    pedidos.unshift(ped);
-                    fecharModalColarWhatsapp();
-                    renderizarPedidosGestao();
-                    atualizarKPIs();
-                    salvarDadosSistema();
-                    mostrarToast(`Pedido #${ped.id} de ${ped.cliente} importado!`);
-                    return;
-                } catch (e) {}
-            }
-
-            // Caso contrário, faz leitura inteligente do texto formatado
-            const getCampo = (label) => {
-                const regex = new RegExp(`\\*?${label}:\\*?\\s*(.+)`, 'i');
-                const m = texto.match(regex);
-                return m ? m[1].trim() : '';
-            };
-
-            const cliente = getCampo('Cliente') || 'Cliente WhatsApp';
-            const contato = getCampo('Contato').replace(/\D/g, '');
-            const entregaFull = getCampo('Entrega') || 'Retirada no Balcão';
-            const pagamento = getCampo('Pagamento') || 'Pix';
-            const obs = getCampo('Obs');
-            const origem = getCampo('Origem') || 'WhatsApp';
-
-            const itensExtraidos = [];
-            const linhas = texto.split('\n');
-            linhas.forEach(linha => {
-                const mItem = linha.match(/•\s*(\d+)x\s+(.+?)\s+\(R\$\s*([\d.,]+)\)/i);
-                if (mItem) {
-                    const qtd = parseInt(mItem[1]) || 1;
-                    const nomeItem = mItem[2].trim();
-                    const totalLinha = parseFloat(mItem[3].replace('.', '').replace(',', '.')) || 0;
-                    const precoUnit = totalLinha / qtd;
-                    const prodCad = produtos.find(p => p.nome.toLowerCase() === nomeItem.toLowerCase());
-                    itensExtraidos.push({
-                        nome: nomeItem,
-                        qtd,
-                        preco: precoUnit,
-                        custo: prodCad ? prodCad.custo : precoUnit * 0.5
-                    });
-                }
-            });
-
-            if (itensExtraidos.length === 0) {
-                itensExtraidos.push({ nome: "Pedido via WhatsApp", qtd: 1, preco: 20.00, custo: 10.00 });
-            }
-
-            const taxaMatch = getCampo('Taxa Entrega').match(/[\d.,]+/);
-            const taxaValor = taxaMatch ? parseFloat(taxaMatch[0].replace('.', '').replace(',', '.')) : 0;
-
-            const novoId = pedidos.length > 0 ? Math.max(...pedidos.map(p => p.id)) + 1 : 101;
-            pedidos.unshift({
-                id: novoId,
-                cliente,
-                whatsapp: contato,
-                bairro: entregaFull,
-                endereco: entregaFull,
-                pagamento,
-                obs,
-                origem,
-                horario: new Date().toTimeString().slice(0, 5),
-                status: "novo",
-                itens: itensExtraidos,
-                taxa: taxaValor
-            });
-
-            fecharModalColarWhatsapp();
-            renderizarPedidosGestao();
-            atualizarKPIs();
-            salvarDadosSistema();
-            mostrarToast(`Pedido #${novoId} de ${cliente} importado!`);
-        }
-
-        // --- LANÇAMENTO MANUAL DE PEDIDOS NA GESTÃO ---
-        function abrirModalNovoPedidoManual() {
-            document.getElementById('manual-bairro').innerHTML = taxasEntrega.map(t =>
-                `<option value="${t.id}">${t.bairro} (${formatarMoeda(t.valor)})</option>`
-            ).join('');
-            document.getElementById('manual-produto').innerHTML = produtos.filter(p => p.ativo).map(p =>
-                `<option value="${p.id}">${p.nome} (${formatarMoeda(p.preco)})</option>`
-            ).join('');
-            document.getElementById('modal-pedido-manual').classList.remove('hidden');
-        }
-
-        function fecharModalNovoPedidoManual() {
-            document.getElementById('modal-pedido-manual').classList.add('hidden');
-        }
-
-        function salvarPedidoManual() {
-            const cliente = document.getElementById('manual-cliente').value.trim();
-            const whatsapp = document.getElementById('manual-whatsapp').value.trim().replace(/\D/g, '');
-            const pagamento = document.getElementById('manual-pagamento').value;
-            const idBairro = parseInt(document.getElementById('manual-bairro').value);
-            const taxaObj = taxasEntrega.find(t => t.id === idBairro) || taxasEntrega[0];
-            const endereco = document.getElementById('manual-endereco').value.trim() || "Retirada / Não informado";
-            const idProd = parseInt(document.getElementById('manual-produto').value);
-            const prod = produtos.find(p => p.id === idProd);
-            const qtd = Math.max(1, parseInt(document.getElementById('manual-qtd').value) || 1);
-            const obs = document.getElementById('manual-obs').value.trim();
-
-            if (!cliente || !prod) {
-                mostrarToast("Preencha o nome do cliente e selecione um produto.");
-                return;
-            }
-
-            const novoId = pedidos.length > 0 ? Math.max(...pedidos.map(p => p.id)) + 1 : 101;
-            const agora = new Date().toTimeString().slice(0, 5);
-
-            pedidos.unshift({
-                id: novoId,
-                cliente,
-                whatsapp,
-                bairro: taxaObj.bairro,
-                endereco,
-                pagamento,
-                obs,
-                origem: "WhatsApp / Manual",
-                horario: agora,
-                status: "novo",
-                itens: [{ nome: prod.nome, qtd, preco: prod.preco, custo: prod.custo }],
-                taxa: taxaObj.valor
-            });
-
-            document.getElementById('manual-cliente').value = '';
-            document.getElementById('manual-whatsapp').value = '';
-            document.getElementById('manual-endereco').value = '';
-            document.getElementById('manual-obs').value = '';
-            document.getElementById('manual-qtd').value = '1';
-
-            fecharModalNovoPedidoManual();
-            renderizarPedidosGestao();
-            atualizarKPIs();
-            salvarDadosSistema();
-            mostrarToast(`Pedido #${novoId} adicionado à Gestão!`);
-        }
-
-        function abrirLinkExternoSeguro(url) {
-            if (!url || !/^https?:\/\//i.test(url.trim())) {
-                mostrarToast("Link inválido para abertura.");
-                return;
-            }
-            const link = document.createElement('a');
-            link.href = url.trim();
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-     
+      
