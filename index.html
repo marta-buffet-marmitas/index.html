@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -1598,4 +1597,621 @@
                 endereco: endereco,
                 pagamento: pagamento,
                 obs: obs,
-      
+                origem: origemAcesso,
+                horario: agora,
+                status: "novo",
+                itens: carrinho.map(i => ({ nome: i.nome, qtd: i.qtd, preco: i.preco, custo: i.custo })),
+                taxa: taxaObj.valor
+            };
+
+            pedidos.unshift(novoPedido);
+
+            // Monta link direto para a loja importar o pedido no painel de Gestão com 1 toque
+            const baseSite = obterUrlBaseOficial();
+            const codigoImportacao = codificarPedidoUrl(novoPedido);
+            const linkGestao = (baseSite && codigoImportacao)
+                ? `\n\n📲 *Lançar na Gestão (1 toque):*\n${baseSite}?importar=${codigoImportacao}`
+                : '';
+
+            const subtotal = carrinho.reduce((acc, item) => acc + (item.preco * item.qtd), 0);
+            const total = subtotal + taxaObj.valor;
+            const listaTexto = carrinho.map(i => `• ${i.qtd}x ${i.nome} (${formatarMoeda(i.preco * i.qtd)})`).join('\n');
+
+            const mensagemWpp = `*NOVO PEDIDO #${novoId} - MARTA BUFFET MARMITAS*\n` +
+                `Origem: ${origemAcesso}\n` +
+                `----------------------------------\n` +
+                `*Cliente:* ${nome}\n` +
+                `*Contato:* ${whatsapp}\n` +
+                `*Entrega:* ${endereco} (${taxaObj.bairro})\n` +
+                `*Pagamento:* ${pagamento}\n` +
+                (obs ? `*Obs:* ${obs}\n` : '') +
+                `----------------------------------\n` +
+                `${listaTexto}\n` +
+                `----------------------------------\n` +
+                `*Taxa Entrega:* ${formatarMoeda(taxaObj.valor)}\n` +
+                `*TOTAL:* ${formatarMoeda(total)}` +
+                linkGestao;
+
+            const urlWpp = `https://api.whatsapp.com/send?phone=${TELEFONE_LOJA}&text=${encodeURIComponent(mensagemWpp)}`;
+            abrirLinkExternoSeguro(urlWpp);
+
+            carrinho = [];
+            atualizarResumoCarrinho();
+            renderizarPedidosGestao();
+            atualizarKPIs();
+            salvarDadosSistema();
+            mostrarToast(`Pedido #${novoId} enviado com sucesso!`);
+        }
+
+        // --- IMPORTAR MENSAGEM COLADA DO WHATSAPP ---
+        function abrirModalColarWhatsapp() {
+            document.getElementById('texto-msg-whatsapp').value = '';
+            document.getElementById('modal-colar-whatsapp').classList.remove('hidden');
+        }
+
+        function fecharModalColarWhatsapp() {
+            document.getElementById('modal-colar-whatsapp').classList.add('hidden');
+        }
+
+        function processarTextoWhatsapp() {
+            const texto = document.getElementById('texto-msg-whatsapp').value.trim();
+            if (!texto) {
+                mostrarToast("Cole a mensagem do pedido primeiro.");
+                return;
+            }
+
+            // Se a mensagem contiver o link ?importar=..., extrai direto dele
+            const matchLink = texto.match(/[?&]importar=([A-Za-z0-9\-_]+)/);
+            if (matchLink && matchLink[1]) {
+                try {
+                    const d = decodificarPedidoUrl(matchLink[1]);
+                    const ped = {
+                        id: d.i || (pedidos.length > 0 ? Math.max(...pedidos.map(p => p.id)) + 1 : 101),
+                        cliente: d.c || "Cliente WhatsApp",
+                        whatsapp: d.w || "",
+                        bairro: d.b || "Centro",
+                        endereco: d.e || "",
+                        pagamento: d.p || "Pix",
+                        obs: d.o || "",
+                        origem: d.r || "WhatsApp",
+                        horario: d.h || new Date().toTimeString().slice(0, 5),
+                        status: "novo",
+                        taxa: Number(d.t) || 0,
+                        itens: Array.isArray(d.it) ? d.it.map(arr => ({
+                            nome: arr[0],
+                            qtd: Number(arr[1]) || 1,
+                            preco: Number(arr[2]) || 0,
+                            custo: Number(arr[3]) || 0
+                        })) : []
+                    };
+                    pedidos.unshift(ped);
+                    fecharModalColarWhatsapp();
+                    renderizarPedidosGestao();
+                    atualizarKPIs();
+                    salvarDadosSistema();
+                    mostrarToast(`Pedido #${ped.id} de ${ped.cliente} importado!`);
+                    return;
+                } catch (e) {}
+            }
+
+            // Caso contrário, faz leitura inteligente do texto formatado
+            const getCampo = (label) => {
+                const regex = new RegExp(`\\*?${label}:\\*?\\s*(.+)`, 'i');
+                const m = texto.match(regex);
+                return m ? m[1].trim() : '';
+            };
+
+            const cliente = getCampo('Cliente') || 'Cliente WhatsApp';
+            const contato = getCampo('Contato').replace(/\D/g, '');
+            const entregaFull = getCampo('Entrega') || 'Retirada no Balcão';
+            const pagamento = getCampo('Pagamento') || 'Pix';
+            const obs = getCampo('Obs');
+            const origem = getCampo('Origem') || 'WhatsApp';
+
+            const itensExtraidos = [];
+            const linhas = texto.split('\n');
+            linhas.forEach(linha => {
+                const mItem = linha.match(/•\s*(\d+)x\s+(.+?)\s+\(R\$\s*([\d.,]+)\)/i);
+                if (mItem) {
+                    const qtd = parseInt(mItem[1]) || 1;
+                    const nomeItem = mItem[2].trim();
+                    const totalLinha = parseFloat(mItem[3].replace('.', '').replace(',', '.')) || 0;
+                    const precoUnit = totalLinha / qtd;
+                    const prodCad = produtos.find(p => p.nome.toLowerCase() === nomeItem.toLowerCase());
+                    itensExtraidos.push({
+                        nome: nomeItem,
+                        qtd,
+                        preco: precoUnit,
+                        custo: prodCad ? prodCad.custo : precoUnit * 0.5
+                    });
+                }
+            });
+
+            if (itensExtraidos.length === 0) {
+                itensExtraidos.push({ nome: "Pedido via WhatsApp", qtd: 1, preco: 20.00, custo: 10.00 });
+            }
+
+            const taxaMatch = getCampo('Taxa Entrega').match(/[\d.,]+/);
+            const taxaValor = taxaMatch ? parseFloat(taxaMatch[0].replace('.', '').replace(',', '.')) : 0;
+
+            const novoId = pedidos.length > 0 ? Math.max(...pedidos.map(p => p.id)) + 1 : 101;
+            pedidos.unshift({
+                id: novoId,
+                cliente,
+                whatsapp: contato,
+                bairro: entregaFull,
+                endereco: entregaFull,
+                pagamento,
+                obs,
+                origem,
+                horario: new Date().toTimeString().slice(0, 5),
+                status: "novo",
+                itens: itensExtraidos,
+                taxa: taxaValor
+            });
+
+            fecharModalColarWhatsapp();
+            renderizarPedidosGestao();
+            atualizarKPIs();
+            salvarDadosSistema();
+            mostrarToast(`Pedido #${novoId} de ${cliente} importado!`);
+        }
+
+        // --- LANÇAMENTO MANUAL DE PEDIDOS NA GESTÃO ---
+        function abrirModalNovoPedidoManual() {
+            document.getElementById('manual-bairro').innerHTML = taxasEntrega.map(t =>
+                `<option value="${t.id}">${t.bairro} (${formatarMoeda(t.valor)})</option>`
+            ).join('');
+            document.getElementById('manual-produto').innerHTML = produtos.filter(p => p.ativo).map(p =>
+                `<option value="${p.id}">${p.nome} (${formatarMoeda(p.preco)})</option>`
+            ).join('');
+            document.getElementById('modal-pedido-manual').classList.remove('hidden');
+        }
+
+        function fecharModalNovoPedidoManual() {
+            document.getElementById('modal-pedido-manual').classList.add('hidden');
+        }
+
+        function salvarPedidoManual() {
+            const cliente = document.getElementById('manual-cliente').value.trim();
+            const whatsapp = document.getElementById('manual-whatsapp').value.trim().replace(/\D/g, '');
+            const pagamento = document.getElementById('manual-pagamento').value;
+            const idBairro = parseInt(document.getElementById('manual-bairro').value);
+            const taxaObj = taxasEntrega.find(t => t.id === idBairro) || taxasEntrega[0];
+            const endereco = document.getElementById('manual-endereco').value.trim() || "Retirada / Não informado";
+            const idProd = parseInt(document.getElementById('manual-produto').value);
+            const prod = produtos.find(p => p.id === idProd);
+            const qtd = Math.max(1, parseInt(document.getElementById('manual-qtd').value) || 1);
+            const obs = document.getElementById('manual-obs').value.trim();
+
+            if (!cliente || !prod) {
+                mostrarToast("Preencha o nome do cliente e selecione um produto.");
+                return;
+            }
+
+            const novoId = pedidos.length > 0 ? Math.max(...pedidos.map(p => p.id)) + 1 : 101;
+            const agora = new Date().toTimeString().slice(0, 5);
+
+            pedidos.unshift({
+                id: novoId,
+                cliente,
+                whatsapp,
+                bairro: taxaObj.bairro,
+                endereco,
+                pagamento,
+                obs,
+                origem: "WhatsApp / Manual",
+                horario: agora,
+                status: "novo",
+                itens: [{ nome: prod.nome, qtd, preco: prod.preco, custo: prod.custo }],
+                taxa: taxaObj.valor
+            });
+
+            document.getElementById('manual-cliente').value = '';
+            document.getElementById('manual-whatsapp').value = '';
+            document.getElementById('manual-endereco').value = '';
+            document.getElementById('manual-obs').value = '';
+            document.getElementById('manual-qtd').value = '1';
+
+            fecharModalNovoPedidoManual();
+            renderizarPedidosGestao();
+            atualizarKPIs();
+            salvarDadosSistema();
+            mostrarToast(`Pedido #${novoId} adicionado à Gestão!`);
+        }
+
+        function abrirLinkExternoSeguro(url) {
+            if (!url || !/^https?:\/\//i.test(url.trim())) {
+                mostrarToast("Link inválido para abertura.");
+                return;
+            }
+            const link = document.createElement('a');
+            link.href = url.trim();
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function abrirLinkDoInput(idInput) {
+            const el = document.getElementById(idInput);
+            if (!el || !el.value) return;
+            abrirLinkExternoSeguro(el.value);
+        }
+
+        // --- GESTÃO DE PEDIDOS & MENSAGENS DE STATUS ---
+        function renderizarPedidosGestao() {
+            const container = document.getElementById('lista-pedidos-gestao');
+            const pendentes = pedidos.filter(p => p.status !== 'concluido').length;
+            document.getElementById('contador-pedidos-pendentes').textContent = pendentes;
+
+            const statusLabels = {
+                novo: { texto: "Aguardando Aceite", cor: "bg-blue-100 text-blue-800 border-blue-300" },
+                aceito: { texto: "Pedido Aceito", cor: "bg-emerald-100 text-emerald-800 border-emerald-300" },
+                producao: { texto: "Em Produção", cor: "bg-amber-100 text-amber-800 border-amber-300" },
+                entrega: { texto: "Saiu para Entrega", cor: "bg-terracota/20 text-terracota border-terracota/40" },
+                concluido: { texto: "Entregue / Finalizado", cor: "bg-gray-200 text-gray-700 border-gray-300" }
+            };
+
+            container.innerHTML = pedidos.map(ped => {
+                const st = statusLabels[ped.status];
+                const totalItens = ped.itens.reduce((acc, i) => acc + (i.preco * i.qtd), 0);
+                const totalGeral = totalItens + ped.taxa;
+
+                return `
+                <div class="bg-white/95 border-2 border-dourado/50 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 border-b border-cremeEscuro pb-2">
+                            <div>
+                                <span class="font-serif font-bold text-lg text-castanho">Pedido #${ped.id}</span>
+                                <span class="text-xs text-castanhoClaro ml-1">(${ped.horario})</span>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${st.cor}">${st.texto}</span>
+                        </div>
+
+                        <div class="mt-2 text-xs space-y-1">
+                            <p class="font-bold text-sm text-castanho">${ped.cliente} <span class="font-normal text-castanhoClaro">• Via ${ped.origem}</span></p>
+                            <p class="text-castanhoClaro"><i class="fa-solid fa-location-dot text-terracota mr-1"></i> ${ped.endereco} (${ped.bairro})</p>
+                            <p class="text-castanhoClaro"><i class="fa-solid fa-wallet text-dourado mr-1"></i> ${ped.pagamento} • <strong class="text-terracota">${formatarMoeda(totalGeral)}</strong></p>
+                            ${ped.obs ? `<p class="bg-amber-50 text-amber-900 px-2 py-1 rounded border border-amber-200 mt-1">Obs: ${ped.obs}</p>` : ''}
+                        </div>
+
+                        <div class="mt-3 bg-creme p-2.5 rounded-xl text-xs space-y-1">
+                            ${ped.itens.map(i => `<div class="flex justify-between"><span>${i.qtd}x ${i.nome}</span><span class="font-semibold">${formatarMoeda(i.preco * i.qtd)}</span></div>`).join('')}
+                            <div class="flex justify-between text-castanhoClaro border-t border-dourado/30 pt-1">
+                                <span>Taxa Entrega</span>
+                                <span>${formatarMoeda(ped.taxa)}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-cremeEscuro space-y-2">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-castanhoClaro">Atualizar Status & Notificar Cliente:</p>
+                        <div class="grid grid-cols-3 gap-1.5 text-xs font-bold">
+                            <button onclick="atualizarStatusPedido(${ped.id}, 'aceito')" class="py-2 px-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition flex flex-col items-center gap-1" title="Marcar como Aceito e enviar WhatsApp">
+                                <i class="fa-solid fa-check"></i>
+                                <span>Aceito</span>
+                            </button>
+                            <button onclick="atualizarStatusPedido(${ped.id}, 'producao')" class="py-2 px-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white transition flex flex-col items-center gap-1" title="Marcar Em Produção e enviar WhatsApp">
+                                <i class="fa-solid fa-fire-burner"></i>
+                                <span>Produção</span>
+                            </button>
+                            <button onclick="atualizarStatusPedido(${ped.id}, 'entrega')" class="py-2 px-1.5 rounded-lg bg-terracota hover:bg-terracotaEscuro text-white transition flex flex-col items-center gap-1" title="Marcar Saiu para Entrega e enviar WhatsApp">
+                                <i class="fa-solid fa-motorcycle"></i>
+                                <span>Entrega</span>
+                            </button>
+                        </div>
+                        ${ped.status !== 'concluido' ? `
+                        <button onclick="atualizarStatusPedido(${ped.id}, 'concluido', false)" class="w-full py-1.5 rounded-lg bg-cremeEscuro hover:bg-dourado/30 text-castanho text-xs font-bold transition">
+                            Concluir Pedido
+                        </button>` : ''}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function atualizarStatusPedido(idPedido, novoStatus, enviarWpp = true) {
+            const ped = pedidos.find(p => p.id === idPedido);
+            if (!ped) return;
+
+            ped.status = novoStatus;
+            renderizarPedidosGestao();
+            atualizarKPIs();
+            salvarDadosSistema();
+
+            if (enviarWpp && ['aceito', 'producao', 'entrega'].includes(novoStatus)) {
+                const template = document.getElementById(`msg-template-${novoStatus}`).value;
+                const mensagemPersonalizada = template
+                    .replace('{cliente}', ped.cliente)
+                    .replace('{pedido}', ped.id);
+
+                const telCliente = ped.whatsapp.startsWith('55') ? ped.whatsapp : `55${ped.whatsapp}`;
+                const url = `https://api.whatsapp.com/send?phone=${telCliente}&text=${encodeURIComponent(mensagemPersonalizada)}`;
+                abrirLinkExternoSeguro(url);
+                mostrarToast(`Status atualizado e mensagem preparada para ${ped.cliente}!`);
+            } else {
+                mostrarToast(`Pedido #${ped.id} finalizado!`);
+            }
+        }
+
+        // --- GESTÃO DE CUSTOS, PREÇOS E LUCROS ---
+        function renderizarGestaoProdutos() {
+            const tbody = document.getElementById('tabela-produtos-gestao');
+            tbody.innerHTML = produtos.map(prod => {
+                const lucro = prod.preco - prod.custo;
+                const margem = prod.preco > 0 ? ((lucro / prod.preco) * 100).toFixed(0) : 0;
+
+                return `
+                <tr class="hover:bg-creme/60">
+                    <td class="p-3 font-bold text-castanho">${prod.nome}</td>
+                    <td class="p-3 text-castanhoClaro">${prod.categoria}</td>
+                    <td class="p-3">
+                        <input type="number" step="0.50" value="${prod.custo.toFixed(2)}" onchange="editarValorProduto(${prod.id}, 'custo', this.value)" class="w-24 px-2 py-1 rounded bg-creme border border-dourado/50 font-semibold">
+                    </td>
+                    <td class="p-3">
+                        <input type="number" step="0.50" value="${prod.preco.toFixed(2)}" onchange="editarValorProduto(${prod.id}, 'preco', this.value)" class="w-24 px-2 py-1 rounded bg-creme border border-dourado/50 font-semibold text-terracota">
+                    </td>
+                    <td class="p-3 font-bold text-emerald-700">
+                        ${formatarMoeda(lucro)} <span class="text-xs font-normal text-castanhoClaro">(${margem}%)</span>
+                    </td>
+                    <td class="p-3 text-center">
+                        <input type="checkbox" ${prod.ativo ? 'checked' : ''} onchange="toggleAtivoProduto(${prod.id})" class="accent-terracota w-4 h-4 cursor-pointer">
+                    </td>
+                    <td class="p-3 text-right">
+                        <button onclick="removerProduto(${prod.id})" class="text-red-600 hover:text-red-800 px-2 py-1" title="Excluir item">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function editarValorProduto(id, campo, valor) {
+            const prod = produtos.find(p => p.id === id);
+            if (prod) {
+                prod[campo] = parseFloat(valor) || 0;
+                renderizarGestaoProdutos();
+                renderizarCardapio();
+                atualizarKPIs();
+                salvarDadosSistema();
+                mostrarToast("Valores atualizados!");
+            }
+        }
+
+        function toggleAtivoProduto(id) {
+            const prod = produtos.find(p => p.id === id);
+            if (prod) {
+                prod.ativo = !prod.ativo;
+                renderizarCardapio();
+                salvarDadosSistema();
+            }
+        }
+
+        function adicionarProduto() {
+            const nome = document.getElementById('novo-prod-nome').value.trim();
+            const categoria = document.getElementById('novo-prod-cat').value;
+            const custo = parseFloat(document.getElementById('novo-prod-custo').value) || 0;
+            const preco = parseFloat(document.getElementById('novo-prod-preco').value) || 0;
+
+            if (!nome || preco <= 0) {
+                mostrarToast("Informe o nome e o preço de venda do item.");
+                return;
+            }
+
+            const novoId = produtos.length > 0 ? Math.max(...produtos.map(p => p.id)) + 1 : 1;
+            produtos.push({
+                id: novoId,
+                nome,
+                categoria,
+                descricao: "Preparado artesanalmente no Marta Buffet Marmitas.",
+                custo,
+                preco,
+                ativo: true,
+                icone: categoria === "Bebidas" ? "fa-glass-water" : "fa-utensils"
+            });
+
+            document.getElementById('novo-prod-nome').value = '';
+            document.getElementById('novo-prod-custo').value = '';
+            document.getElementById('novo-prod-preco').value = '';
+
+            renderizarGestaoProdutos();
+            renderizarCardapio();
+            salvarDadosSistema();
+            mostrarToast("Item adicionado ao cardápio!");
+        }
+
+        function removerProduto(id) {
+            produtos = produtos.filter(p => p.id !== id);
+            renderizarGestaoProdutos();
+            renderizarCardapio();
+            salvarDadosSistema();
+            mostrarToast("Item removido.");
+        }
+
+        // --- GESTÃO DE TAXAS DE ENTREGA ---
+        function renderizarGestaoTaxas() {
+            const tbody = document.getElementById('tabela-taxas-gestao');
+            tbody.innerHTML = taxasEntrega.map(t => `
+                <tr class="hover:bg-creme/60">
+                    <td class="p-3 font-bold text-castanho">${t.bairro}</td>
+                    <td class="p-3">
+                        <input type="number" step="0.50" value="${t.valor.toFixed(2)}" onchange="editarTaxa(${t.id}, this.value)" class="w-28 px-2 py-1 rounded bg-creme border border-dourado/50 font-semibold text-terracota">
+                    </td>
+                    <td class="p-3 text-right">
+                        <button onclick="removerTaxa(${t.id})" class="text-red-600 hover:text-red-800 px-2 py-1" title="Remover bairro">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function editarTaxa(id, novoValor) {
+            const taxa = taxasEntrega.find(t => t.id === id);
+            if (taxa) {
+                taxa.valor = parseFloat(novoValor) || 0;
+                renderizarSelectBairros();
+                salvarDadosSistema();
+                mostrarToast("Taxa de entrega atualizada!");
+            }
+        }
+
+        function adicionarTaxa() {
+            const bairro = document.getElementById('nova-taxa-bairro').value.trim();
+            const valor = parseFloat(document.getElementById('nova-taxa-valor').value) || 0;
+
+            if (!bairro) {
+                mostrarToast("Digite o nome do bairro.");
+                return;
+            }
+
+            const novoId = taxasEntrega.length > 0 ? Math.max(...taxasEntrega.map(t => t.id)) + 1 : 1;
+            taxasEntrega.push({ id: novoId, bairro, valor });
+
+            document.getElementById('nova-taxa-bairro').value = '';
+            document.getElementById('nova-taxa-valor').value = '';
+
+            renderizarGestaoTaxas();
+            renderizarSelectBairros();
+            salvarDadosSistema();
+            mostrarToast("Bairro e taxa cadastrados!");
+        }
+
+        function removerTaxa(id) {
+            if (taxasEntrega.length <= 1) {
+                mostrarToast("Mantenha pelo menos uma opção de entrega.");
+                return;
+            }
+            taxasEntrega = taxasEntrega.filter(t => t.id !== id);
+            renderizarGestaoTaxas();
+            renderizarSelectBairros();
+            salvarDadosSistema();
+            mostrarToast("Taxa removida.");
+        }
+
+        // --- KPIs FINANCEIROS ---
+        function atualizarKPIs() {
+            let faturamento = 0;
+            let custos = 0;
+
+            pedidos.forEach(ped => {
+                const somaProdutos = ped.itens.reduce((acc, i) => acc + (i.preco * i.qtd), 0);
+                const somaCustos = ped.itens.reduce((acc, i) => acc + (i.custo * i.qtd), 0);
+                faturamento += somaProdutos + ped.taxa;
+                custos += somaCustos;
+            });
+
+            const lucro = faturamento - custos;
+            const margem = faturamento > 0 ? ((lucro / faturamento) * 100).toFixed(1) : 0;
+
+            document.getElementById('kpi-faturamento').textContent = formatarMoeda(faturamento);
+            document.getElementById('kpi-custos').textContent = formatarMoeda(custos);
+            document.getElementById('kpi-lucro').textContent = formatarMoeda(lucro);
+            document.getElementById('kpi-margem').textContent = `Margem líquida: ${margem}%`;
+            document.getElementById('kpi-pedidos').textContent = pedidos.length;
+        }
+
+        // --- LINKS PARA WHATSAPP, INSTAGRAM E FACEBOOK ---
+        function definirUrlPadraoGithub() {
+            const inputUrl = document.getElementById('input-url-publica');
+            if (!inputUrl) return;
+            inputUrl.value = URL_PADRAO_GITHUB;
+            localStorage.setItem('marta_url_publica', URL_PADRAO_GITHUB);
+            atualizarLinksComUrlBase();
+            mostrarToast("Endereço do GitHub Pages restaurado!");
+        }
+
+        function gerarLinksRedesSociais() {
+            const inputUrl = document.getElementById('input-url-publica');
+            if (!inputUrl) return;
+
+            const urlAtual = (window.location.origin + window.location.pathname).split('?')[0];
+            const urlSalva = (localStorage.getItem('marta_url_publica') || '').trim();
+
+            if (urlSalva && !ehUrlPreviewTemporaria(urlSalva)) {
+                inputUrl.value = urlSalva;
+            } else if (!ehUrlPreviewTemporaria(urlAtual)) {
+                inputUrl.value = urlAtual;
+            } else {
+                inputUrl.value = URL_PADRAO_GITHUB;
+            }
+
+            atualizarLinksComUrlBase();
+        }
+
+        function atualizarLinksComUrlBase() {
+            const inputUrl = document.getElementById('input-url-publica');
+            const elWpp = document.getElementById('link-wpp');
+            const elInsta = document.getElementById('link-insta');
+            const elFace = document.getElementById('link-face');
+            if (!inputUrl || !elWpp || !elInsta || !elFace) return;
+
+            let urlDigitada = (inputUrl.value || '').trim();
+            if (urlDigitada && !/^https?:\/\//i.test(urlDigitada)) {
+                urlDigitada = `https://${urlDigitada}`;
+                inputUrl.value = urlDigitada;
+            }
+            const linkDiretoWpp = `https://api.whatsapp.com/send?phone=${TELEFONE_LOJA}&text=${encodeURIComponent("Olá! Gostaria de ver o cardápio e fazer um pedido no Marta Buffet Marmitas.")}`;
+
+            if (urlDigitada && !ehUrlPreviewTemporaria(urlDigitada)) {
+                localStorage.setItem('marta_url_publica', urlDigitada);
+                const separador = urlDigitada.includes('?') ? '&' : '?';
+                elWpp.value = `${urlDigitada}${separador}modo=cliente&origem=whatsapp`;
+                elInsta.value = `${urlDigitada}${separador}modo=cliente&origem=instagram`;
+                elFace.value = `${urlDigitada}${separador}modo=cliente&origem=facebook`;
+            } else {
+                elWpp.value = linkDiretoWpp;
+                elInsta.value = linkDiretoWpp;
+                elFace.value = linkDiretoWpp;
+            }
+        }
+
+        function abrirModalLinks() {
+            gerarLinksRedesSociais();
+            document.getElementById('modal-links').classList.remove('hidden');
+        }
+
+        function fecharModalLinks() {
+            document.getElementById('modal-links').classList.add('hidden');
+        }
+
+        async function copiarTexto(idInput) {
+            const input = document.getElementById(idInput);
+            if (!input) return;
+            const texto = input.value;
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(texto);
+                    mostrarToast("Link copiado para a área de transferência!");
+                    return;
+                }
+            } catch (err) {}
+
+            // Fallback compatível com celulares e WebViews
+            const areaTemp = document.createElement('textarea');
+            areaTemp.value = texto;
+            areaTemp.setAttribute('readonly', '');
+            areaTemp.style.position = 'fixed';
+            areaTemp.style.opacity = '0';
+            document.body.appendChild(areaTemp);
+            areaTemp.focus();
+            areaTemp.select();
+            areaTemp.setSelectionRange(0, 99999);
+
+            try {
+                document.execCommand('copy');
+                mostrarToast("Link copiado para a área de transferência!");
+            } catch (err) {
+                input.focus();
+                input.select();
+                mostrarToast("Link selecionado! Toque em Copiar.");
+            }
+            document.body.removeChild(areaTemp);
+        }
+    </script>
+</body>
+</html>
