@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -786,20 +787,27 @@
         ];
 
         // --- INICIALIZAÇÃO ---
-        window.onload = function() {
-            carregarDadosLocais();
-            processarImportacaoPedidoUrl();
-            detectarOrigemLink();
-            verificarHorarioFuncionamento();
-            renderizarCardapio();
-            renderizarSelectBairros();
-            renderizarGestaoProdutos();
-            renderizarGestaoTaxas();
-            renderizarDiasSemana();
-            renderizarPedidosGestao();
-            atualizarKPIs();
-            gerarLinksRedesSociais();
-        };
+        function inicializarAplicacao() {
+            try { carregarDadosLocais(); } catch (e) {}
+            try { processarImportacaoPedidoUrl(); } catch (e) {}
+            try { detectarOrigemLink(); } catch (e) {}
+            try { verificarHorarioFuncionamento(); } catch (e) {}
+            try { renderizarCardapio(); } catch (e) {}
+            try { renderizarSelectBairros(); } catch (e) {}
+            try { renderizarGestaoProdutos(); } catch (e) {}
+            try { renderizarGestaoTaxas(); } catch (e) {}
+            try { renderizarDiasSemana(); } catch (e) {}
+            try { renderizarPedidosGestao(); } catch (e) {}
+            try { atualizarKPIs(); } catch (e) {}
+            try { gerarLinksRedesSociais(); } catch (e) {}
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', inicializarAplicacao);
+        } else {
+            inicializarAplicacao();
+        }
+        window.onload = inicializarAplicacao;
 
         window.addEventListener('storage', function(e) {
             if (e.key === STORAGE_KEY && e.newValue) {
@@ -1718,16 +1726,4 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-        }
-
-        function abrirLinkDoInput(idInput) {
-            const el = document.getElementById(idInput);
-            if (!el || !el.value) return;
-            abrirLinkExternoSeguro(el.value);
-        }
-
-        // --- GESTÃO DE PEDIDOS & MENSAGENS DE STATUS ---
-        function renderizarPedidosGestao() {
-            const container = document.getElementById('lista-pedidos-gestao');
-            const pendentes = pedidos.filter(p => p.status !== 'concluido').length;
-            document.g
+     
